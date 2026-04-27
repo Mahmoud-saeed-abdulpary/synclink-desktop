@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d1117">
+<title>SyncLink</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#21262d;--surface3:#2d333b;
+  --border:#30363d;--border2:#484f58;
+  --primary:#58a6ff;--primary-bg:rgba(88,166,255,0.1);
+  --text:#c9d1d9;--muted:#8b949e;--subtle:#6e7681;
+  --success:#3fb950;--warning:#d29922;--danger:#f85149;
+  --radius:8px;--safe-bottom:env(safe-area-inset-bottom,0px);
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;-webkit-font-smoothing:antialiased}
+
+/* ── Layout ── */
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.screen{display:none;flex:1;overflow-y:auto;flex-direction:column}
+.screen.active{display:flex}
+
+/* ── Top bar ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--border);flex-shrink:0;background:var(--surface)}
+.topbar-title{font-size:16px;font-weight:600}
+.topbar-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.topbar-action{background:none;border:none;color:var(--primary);font-size:14px;font-family:var(--font);cursor:pointer;padding:6px 10px;border-radius:6px}
+.topbar-action:active{background:var(--primary-bg)}
+
+/* ── Bottom nav ── */
+.bottom-nav{display:flex;border-top:1px solid var(--border);background:var(--surface);padding-bottom:calc(8px + var(--safe-bottom));flex-shrink:0}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;cursor:pointer;color:var(--subtle);border:none;background:none;font-family:var(--font)}
+.nav-item.active{color:var(--primary)}
+.nav-item svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.7;fill:none}
+.nav-label{font-size:10px;font-weight:500}
+
+/* ── Content ── */
+.content{padding:16px;flex:1;overflow-y:auto}
+
+/* ── Cards ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+.card-head{padding:13px 15px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:500}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 18px;border-radius:7px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:14px;font-family:var(--font);font-weight:500;cursor:pointer;text-decoration:none;-webkit-user-select:none;user-select:none;transition:background 80ms;width:100%}
+.btn:active{background:var(--surface3)}
+.btn svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.8;fill:none;flex-shrink:0}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#0d1117}
+.btn-primary:active{background:#79c0ff}
+.btn-danger{border-color:var(--danger);color:var(--danger)}
+.btn-sm{padding:7px 13px;font-size:13px;width:auto}
+.btn-ghost{background:none;border-color:transparent;color:var(--muted)}
+
+/* ── File upload zone ── */
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--radius);padding:32px 20px;text-align:center;cursor:pointer;transition:border-color 150ms,background 150ms;background:transparent}
+.upload-zone.drag-over{border-color:var(--primary);background:var(--primary-bg)}
+.upload-zone-icon{width:44px;height:44px;stroke:var(--muted);stroke-width:1.5;fill:none;margin:0 auto 12px}
+.upload-zone p{color:var(--muted);font-size:14px;margin-bottom:6px}
+.upload-zone small{color:var(--subtle);font-size:12px}
+#file-input{display:none}
+
+/* ── Progress ── */
+.prog-bar{height:4px;background:var(--surface3);border-radius:2px;overflow:hidden;margin-top:8px}
+.prog-fill{height:100%;border-radius:2px;background:var(--primary);transition:width 200ms linear}
+.prog-fill.done{background:var(--success)}
+
+/* ── File row ── */
+.file-row{display:flex;align-items:center;gap:11px;padding:12px 15px;border-bottom:1px solid var(--border)}
+.file-row:last-child{border-bottom:none}
+.file-row:active{background:var(--surface2)}
+.file-icon{width:36px;height:36px;border-radius:6px;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.file-info{flex:1;min-width:0}
+.file-name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.file-action{padding:7px;border-radius:6px;background:none;border:none;color:var(--muted);cursor:pointer}
+.file-action:active{background:var(--surface2)}
+.file-action svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.7;fill:none}
+
+/* ── Transfer list ── */
+.transfer-item{padding:13px 15px;border-bottom:1px solid var(--border)}
+.transfer-item:last-child{border-bottom:none}
+.ti-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.ti-name{font-size:13.5px;font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px}
+.ti-status{font-size:11.5px;border-radius:4px;padding:2px 7px;border:1px solid;flex-shrink:0}
+.status-running{color:var(--primary);border-color:rgba(88,166,255,0.3)}
+.status-completed{color:var(--success);border-color:rgba(63,185,80,0.3)}
+.status-paused{color:var(--warning);border-color:rgba(210,153,34,0.3)}
+.status-failed{color:var(--danger);border-color:rgba(248,81,73,0.3)}
+.status-queued{color:var(--muted);border-color:rgba(139,148,158,0.3)}
+.ti-meta{font-size:12px;color:var(--muted);margin-bottom:6px}
+.ti-actions{display:flex;gap:7px;margin-top:8px}
+
+/* ── Badge ── */
+.badge{display:inline-block;font-size:10px;background:var(--primary-bg);color:var(--primary);border:1px solid rgba(88,166,255,0.25);border-radius:4px;padding:1px 6px;vertical-align:middle}
+
+/* ── Form ── */
+.form-group{margin-bottom:14px}
+.label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--text);font-size:15px;font-family:var(--font);padding:11px 13px;outline:none}
+.input:focus{border-color:var(--primary)}
+.input::placeholder{color:var(--subtle)}
+
+/* ── Auth screen ── */
+.auth-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+.auth-logo{width:48px;height:48px;background:var(--primary);border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+.auth-logo svg{width:26px;height:26px;stroke:#0d1117;stroke-width:2.2;fill:none}
+.auth-card{width:100%;max-width:340px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px}
+.auth-title{font-size:20px;font-weight:600;margin-bottom:4px}
+.auth-sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+.error-msg{font-size:13px;color:var(--danger);margin-bottom:10px;display:none}
+.error-msg.show{display:block}
+
+/* ── Folder breadcrumb ── */
+.breadcrumb{display:flex;align-items:center;gap:4px;padding:10px 16px;font-size:13px;color:var(--muted);overflow-x:auto;white-space:nowrap;border-bottom:1px solid var(--border);flex-shrink:0}
+.bc-item{cursor:pointer;color:var(--primary)}
+.bc-item:last-child{color:var(--text);cursor:default}
+.bc-sep{color:var(--subtle)}
+
+/* ── Empty state ── */
+.empty{text-align:center;padding:48px 24px;color:var(--muted)}
+.empty svg{width:40px;height:40px;stroke:var(--subtle);stroke-width:1.5;fill:none;margin:0 auto 12px;display:block}
+.empty p{font-size:14px}
+
+/* ── Toast ── */
+.toast-wrap{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:999;display:flex;flex-direction:column;gap:7px;align-items:center;width:90%;pointer-events:none}
+.toast{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px 15px;font-size:13.5px;display:flex;align-items:center;gap:9px;max-width:320px;width:100%;animation:tin 200ms ease;pointer-events:auto;box-shadow:0 4px 16px rgba(0,0,0,0.4)}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Spinner ── */
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{width:20px;height:20px;border:2px solid var(--surface3);border-top-color:var(--primary);border-radius:50%;animation:spin 700ms linear infinite;flex-shrink:0}
+
+/* ── Misc ── */
+.section-label{font-size:11px;color:var(--subtle);text-transform:uppercase;letter-spacing:0.05em;padding:10px 15px 5px;font-weight:500}
+.divider{height:1px;background:var(--border);margin:4px 0}
+.muted{color:var(--muted)}
+.danger{color:var(--danger)}
+.success{color:var(--success)}
+.mono{font-family:'SF Mono',Menlo,monospace;font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<!-- ── AUTH SCREEN ─────────────────────────────────────── -->
+<div id="screen-auth" class="auth-wrap" style="background:var(--bg)">
+  <div class="auth-logo">
+    <svg viewBox="0 0 26 26"><path d="M3 13h20M13 3l10 10-10 10"/></svg>
+  </div>
+  <div class="auth-card">
+    <div class="auth-title">Connect to SyncLink</div>
+    <div class="auth-sub" id="auth-sub">Enter your device name to connect.</div>
+    <div class="error-msg" id="auth-error"></div>
+    <div id="auth-step-name">
+      <div class="form-group">
+        <label class="label" for="inp-name">Device name</label>
+        <input class="input" id="inp-name" type="text" placeholder="My iPhone" autocomplete="off" spellcheck="false">
+      </div>
+      <div id="auth-pw-group" class="form-group" style="display:none">
+        <label class="label" for="inp-pair-pw">Pairing password</label>
+        <input class="input" id="inp-pair-pw" type="password" placeholder="Enter pairing password">
+      </div>
+      <button class="btn btn-primary" id="btn-connect" onclick="doConnect()">
+        <svg viewBox="0 0 17 17"><path d="M3 8.5h11M9.5 4l5 4.5-5 4.5"/></svg>
+        Connect
+      </button>
+    </div>
+    <div id="auth-step-pw" style="display:none">
+      <div class="auth-sub" style="margin-bottom:16px">This session requires a password.</div>
+      <div class="form-group">
+        <label class="label" for="inp-session-pw">Session password</label>
+        <input class="input" id="inp-session-pw" type="password" placeholder="Enter session password">
+      </div>
+      <button class="btn btn-primary" onclick="doVerifySessionPw()">
+        <svg viewBox="0 0 17 17"><circle cx="8.5" cy="7" r="3"/><path d="M2 14c0-3.31 2.91-6 6.5-6s6.5 2.69 6.5 6"/></svg>
+        Unlock
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN APP ─────────────────────────────────────────── -->
+<div class="app" id="app-main" style="display:none">
+
+  <!-- Upload screen -->
+  <div class="screen active" id="screen-upload">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Send Files</div>
+        <div class="topbar-sub" id="topbar-device-name">Connecting…</div>
+      </div>
+      <button class="topbar-action" onclick="refreshTransfers()">Refresh</button>
+    </div>
+    <div class="content">
+      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+        <svg class="upload-zone-icon" viewBox="0 0 44 44"><path d="M22 30V14M15 21l7-7 7 7"/><path d="M8 32v2a4 4 0 004 4h20a4 4 0 004-4v-2"/></svg>
+        <p>Tap to choose files</p>
+        <small>Or drag and drop from your device</small>
+      </div>
+      <input type="file" id="file-input" multiple onchange="handleFileSelect(this.files)">
+
+      <div id="upload-queue" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- Browse screen -->
+  <div class="screen" id="screen-browse">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Browse Files</div>
+        <div class="topbar-sub" id="browse-folder-name">Select a folder</div>
+      </div>
+      <button class="topbar-action" id="btn-browse-up" onclick="browseUp()" style="display:none">Back</button>
+    </div>
+    <div class="breadcrumb" id="breadcrumb" style="display:none"></div>
+    <div id="browse-content" style="flex:1;overflow-y:auto">
+      <div class="content" id="browse-list"></div>
+    </div>
+  </div>
+
+  <!-- Transfers screen -->
+  <div class="screen" id="screen-transfers">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Transfers</div>
+        <div class="topbar-sub" id="transfers-sub">Loading…</div>
+      </div>
+      <button class="topbar-action" onclick="refreshTransfers()">Refresh</button>
+    </div>
+    <div id="transfers-list" style="flex:1;overflow-y:auto"></div>
+  </div>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-upload" onclick="showScreen('upload',this)">
+      <svg viewBox="0 0 22 22"><path d="M11 14V4M6 9l5-5 5 5"/><path d="M3 16v1a3 3 0 003 3h10a3 3 0 003-3v-1"/></svg>
+      <span class="nav-label">Send</span>
+    </button>
+    <button class="nav-item" id="nav-browse" onclick="showScreen('browse',this);loadFolders()">
+      <svg viewBox="0 0 22 22"><path d="M2 6a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>
+      <span class="nav-label">Browse</span>
+    </button>
+    <button class="nav-item" id="nav-transfers" onclick="showScreen('transfers',this);loadTransfers()">
+      <svg viewBox="0 0 22 22"><path d="M4 12h14M14 7l5 5-5 5"/><path d="M18 7V5M4 7v10"/></svg>
+      <span class="nav-label">Transfers</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────
+const S = {
+  authToken: localStorage.getItem('sl_token') || '',
+  sessionPwVerified: false,
+  deviceName: localStorage.getItem('sl_device') || '',
+  currentFolderId: null,
+  currentPath: '',
+  breadcrumbs: [],
+  uploads: [],   // {id, file, transferId, progress, status}
+};
+
+// ── API base ──────────────────────────────────────────────
+function apiBase() { return window.location.origin; }
+
+async function api(method, path, body, isFormData) {
+  const headers = { 'Authorization': 'Bearer ' + S.authToken };
+  if (!isFormData) headers['Content-Type'] = 'application/json';
+  const res = await fetch(apiBase() + path, {
+    method,
+    headers,
+    body: body ? (isFormData ? body : JSON.stringify(body)) : undefined,
+  });
+  return res.json().catch(() => ({ success: false, error: 'Parse error' }));
+}
+
+// ── Boot ──────────────────────────────────────────────────
+window.onload = () => {
+  const params = new URLSearchParams(location.search);
+  const token = params.get('token') || '';
+  if (token) window._pairingToken = token;
+
+  if (S.authToken && S.deviceName) {
+    checkExistingAuth();
+  } else {
+    showAuth();
+  }
+};
+
+async function checkExistingAuth() {
+  const res = await api('GET', '/api/session');
+  if (res.success) {
+    if (res.data.passwordEnabled && res.data.passwordMode === 'always' && !S.sessionPwVerified) {
+      showSessionPwStep();
+    } else {
+      showApp(res.data);
+    }
+  } else {
+    S.authToken = '';
+    localStorage.removeItem('sl_token');
+    showAuth();
+  }
+}
+
+// ── Auth ──────────────────────────────────────────────────
+function showAuth() {
+  document.getElementById('screen-auth').style.display = 'flex';
+  document.getElementById('app-main').style.display = 'none';
+  if (window._pairingToken) {
+    document.getElementById('auth-sub').textContent =
+      'You\'re connecting to a SyncLink desktop. Enter your device name.';
+  }
+  document.getElementById('inp-name').focus();
+}
+
+async function doConnect() {
+  const name = document.getElementById('inp-name').value.trim();
+  if (!name) { showError('auth', 'Enter a device name'); return; }
+
+  const token = window._pairingToken;
+  if (!token) { showError('auth', 'No pairing token found. Scan a QR code to start.'); return; }
+
+  setLoading('btn-connect', true);
+  hideError('auth');
+
+  const pairingPassword = document.getElementById('inp-pair-pw').value || undefined;
+
+  const res = await api('POST', '/api/pairing/connect', {
+    token,
+    deviceName: name,
+    deviceType: detectDeviceType(),
+    platform: navigator.platform,
+    pairingPassword,
+  });
+
+  setLoading('btn-connect', false);
+
+  if (!res.success) {
+    if (res.error?.includes('password')) {
+      document.getElementById('auth-pw-group').style.display = 'block';
+    }
+    showError('auth', res.error || 'Connection failed');
+    return;
+  }
+
+  S.authToken = res.data.authToken;
+  S.deviceName = name;
+  localStorage.setItem('sl_token', S.authToken);
+  localStorage.setItem('sl_device', name);
+
+  const session = res.data.session;
+  if (session.passwordEnabled && session.passwordMode !== 'none') {
+    showSessionPwStep();
+  } else {
+    showApp(session);
+  }
+}
+
+function showSessionPwStep() {
+  document.getElementById('auth-step-name').style.display = 'none';
+  document.getElementById('auth-step-pw').style.display = 'block';
+  document.getElementById('screen-auth').style.display = 'flex';
+  document.getElementById('app-main').style.display = 'none';
+  document.getElementById('inp-session-pw').focus();
+}
+
+async function doVerifySessionPw() {
+  const pw = document.getElementById('inp-session-pw').value;
+  if (!pw) { showError('auth', 'Enter the session password'); return; }
+
+  const res = await api('POST', '/api/session/verify-password', { password: pw });
+  if (!res.success) {
+    showError('auth', 'Incorrect password');
+    return;
+  }
+
+  S.sessionPwVerified = true;
+  const session = (await api('GET', '/api/session')).data;
+  showApp(session);
+}
+
+// ── App ───────────────────────────────────────────────────
+function showApp(session) {
+  document.getElementById('screen-auth').style.display = 'none';
+  document.getElementById('app-main').style.display = 'flex';
+  document.getElementById('topbar-device-name').textContent =
+    session.name || S.deviceName + ' session';
+
+  // Heartbeat every 15s
+  setInterval(() => api('POST', '/api/session/heartbeat'), 15_000);
+
+  // Auto-refresh transfers every 4s when on transfers tab
+  setInterval(() => {
+    if (document.getElementById('nav-transfers').classList.contains('active')) {
+      loadTransfers();
+    }
+  }, 4_000);
+}
+
+// ── Screen routing ────────────────────────────────────────
+function showScreen(name, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ── Upload ────────────────────────────────────────────────
+const dropZone = document.getElementById('upload-zone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  handleFileSelect(e.dataTransfer.files);
+});
+
+async function handleFileSelect(files) {
+  if (!files || files.length === 0) return;
+  for (const file of files) {
+    await startUpload(file);
+  }
+}
+
+async function startUpload(file) {
+  // 1. Create transfer job
+  const res = await api('POST', '/api/transfers', {
+    fileName: file.name,
+    fileSize: file.size,
+    mimeType: file.type || 'application/octet-stream',
+  });
+
+  if (!res.success) { toast(res.error || 'Failed to start transfer', 'danger'); return; }
+
+  const { transferId, chunkSize, resumeFrom } = res.data;
+  const uploadState = { id: crypto.randomUUID(), file, transferId, progress: 0, status: 'uploading', speed: '', eta: '' };
+  S.uploads.unshift(uploadState);
+  renderUploadQueue();
+
+  // 2. Upload chunks
+  const totalChunks = Math.ceil(file.size / chunkSize);
+  let chunkIdx = resumeFrom;
+  const startTs = Date.now();
+  let bytesSent = chunkIdx * chunkSize;
+
+  while (chunkIdx < totalChunks) {
+    const offset = chunkIdx * chunkSize;
+    const end = Math.min(offset + chunkSize, file.size);
+    const slice = file.slice(offset, end);
+    const arrayBuffer = await slice.arrayBuffer();
+    const data = new Uint8Array(arrayBuffer);
+
+    // SHA-256 checksum
+    const hashBuf = await crypto.subtle.digest('SHA-256', data);
+    const checksum = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+
+    const fd = new FormData();
+    fd.append('chunk', new Blob([data]), 'chunk');
+
+    const r = await fetch(`${apiBase()}/api/transfers/${transferId}/chunks/${chunkIdx}`, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + S.authToken,
+        'X-Chunk-Checksum': checksum,
+      },
+      body: fd,
+    });
+
+    const json = await r.json().catch(() => ({}));
+    if (!json.success) {
+      uploadState.status = 'failed';
+      renderUploadQueue();
+      toast('Upload failed at chunk ' + chunkIdx, 'danger');
+      return;
+    }
+
+    chunkIdx++;
+    bytesSent = Math.min(chunkIdx * chunkSize, file.size);
+    uploadState.progress = Math.round((chunkIdx / totalChunks) * 100);
+
+    const elapsed = (Date.now() - startTs) / 1000;
+    const speedBps = elapsed > 0 ? bytesSent / elapsed : 0;
+    uploadState.speed = formatSpeed(speedBps);
+    const remaining = speedBps > 0 ? (file.size - bytesSent) / speedBps : 0;
+    uploadState.eta = remaining > 0 ? formatEta(remaining) : '';
+
+    renderUploadQueue();
+
+    if (json.data?.done) break;
+  }
+
+  uploadState.status = 'done';
+  uploadState.progress = 100;
+  uploadState.speed = '';
+  uploadState.eta = '';
+  renderUploadQueue();
+  toast(file.name + ' uploaded', 'success');
+}
+
+function renderUploadQueue() {
+  const container = document.getElementById('upload-queue');
+  if (S.uploads.length === 0) { container.innerHTML = ''; return; }
+
+  container.innerHTML = S.uploads.map(u => `
+    <div class="card" style="margin-bottom:10px">
+      <div style="padding:12px 15px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+          <span style="font-size:13.5px;font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.file.name)}</span>
+          <span class="ti-status ${u.status === 'done' ? 'status-completed' : u.status === 'failed' ? 'status-failed' : 'status-running'}">${u.status === 'done' ? '✓ Done' : u.status === 'failed' ? 'Failed' : u.progress + '%'}</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill ${u.status === 'done' ? 'done' : ''}" style="width:${u.progress}%"></div></div>
+        ${u.speed || u.eta ? `<div style="font-size:12px;color:var(--muted);margin-top:5px">${u.speed}${u.eta ? ' · ' + u.eta + ' left' : ''}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Browse ────────────────────────────────────────────────
+async function loadFolders() {
+  const res = await api('GET', '/api/files/folders');
+  const list = document.getElementById('browse-list');
+
+  if (!res.success || !res.data?.length) {
+    list.innerHTML = `<div class="empty"><svg viewBox="0 0 40 40"><path d="M4 10a2 2 0 012-2h8l4 4h14a2 2 0 012 2v16a2 2 0 01-2 2H6a2 2 0 01-2-2V10z"/></svg><p>No shared folders</p></div>`;
+    return;
+  }
+
+  const permIcon = p => ({ browse:'👁', upload:'📤', download:'📥', full:'🔄' }[p] || '📁');
+
+  list.innerHTML = `<div class="card">` + res.data.map(f => `
+    <div class="file-row" onclick="browseFolder('${f.id}','${esc(f.label)}','')">
+      <div class="file-icon">📁</div>
+      <div class="file-info">
+        <div class="file-name">${esc(f.label)}</div>
+        <div class="file-meta">${permIcon(f.permissions)} ${f.permissions}</div>
+      </div>
+      <svg style="width:16px;height:16px;stroke:var(--subtle);stroke-width:1.7;fill:none;flex-shrink:0" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>
+    </div>
+  `).join('') + `</div>`;
+
+  document.getElementById('browse-folder-name').textContent = 'Shared Folders';
+  document.getElementById('btn-browse-up').style.display = 'none';
+  document.getElementById('breadcrumb').style.display = 'none';
+  S.breadcrumbs = [];
+  S.currentFolderId = null;
+}
+
+async function browseFolder(folderId, folderLabel, subPath) {
+  S.currentFolderId = folderId;
+  S.currentPath = subPath;
+  const url = `/api/files/browse/${folderId}` + (subPath ? `?path=${encodeURIComponent(subPath)}` : '');
+  const res = await api('GET', url);
+  const list = document.getElementById('browse-list');
+
+  document.getElementById('browse-folder-name').textContent = folderLabel;
+  document.getElementById('btn-browse-up').style.display = subPath ? 'block' : 'none';
+
+  // Update breadcrumbs
+  if (!subPath) {
+    S.breadcrumbs = [{ id: folderId, label: folderLabel, path: '' }];
+  }
+  renderBreadcrumb();
+
+  if (!res.success || !res.data?.length) {
+    list.innerHTML = `<div class="empty"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" stroke-width="1.5"/><path d="M20 12v8l5 4"/></svg><p>Empty folder</p></div>`;
+    return;
+  }
+
+  list.innerHTML = `<div class="card">` + res.data.map(e => `
+    <div class="file-row" onclick="${e.isDirectory ? `browseInto('${esc(e.name)}','${esc(e.path)}')` : `downloadFile('${esc(e.path)}','${esc(e.name)}')`}">
+      <div class="file-icon">${e.isDirectory ? '📁' : fileIcon(e.mimeType)}</div>
+      <div class="file-info">
+        <div class="file-name">${esc(e.name)}</div>
+        <div class="file-meta">${e.isDirectory ? 'Folder' : formatSize(e.size)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px">
+        ${!e.isDirectory ? `<button class="file-action" onclick="event.stopPropagation();downloadFile('${esc(e.path)}','${esc(e.name)}')"><svg viewBox="0 0 18 18"><path d="M9 3v9M5 8l4 4 4-4"/><path d="M2 14v1a2 2 0 002 2h10a2 2 0 002-2v-1"/></svg></button>` : ''}
+        <svg style="width:14px;height:14px;stroke:var(--subtle);stroke-width:1.7;fill:none" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>
+      </div>
+    </div>
+  `).join('') + `</div>`;
+}
+
+function browseInto(name, path) {
+  S.breadcrumbs.push({ id: S.currentFolderId, label: name, path });
+  renderBreadcrumb();
+  browseFolder(S.currentFolderId, name, path);
+}
+
+function browseUp() {
+  if (S.breadcrumbs.length <= 1) { loadFolders(); return; }
+  S.breadcrumbs.pop();
+  const prev = S.breadcrumbs[S.breadcrumbs.length - 1];
+  browseFolder(prev.id, prev.label, prev.path);
+}
+
+function renderBreadcrumb() {
+  const bc = document.getElementById('breadcrumb');
+  if (S.breadcrumbs.length <= 1) { bc.style.display = 'none'; return; }
+  bc.style.display = 'flex';
+  bc.innerHTML = S.breadcrumbs.map((b, i) => {
+    const isLast = i === S.breadcrumbs.length - 1;
+    return `${i > 0 ? '<span class="bc-sep">/</span>' : ''}<span class="bc-item ${isLast ? 'active' : ''}" onclick="${isLast ? '' : `browseFolder('${b.id}','${esc(b.label)}','${esc(b.path)}')`}">${esc(b.label || 'Root')}</span>`;
+  }).join('');
+}
+
+function downloadFile(filePath, fileName) {
+  const url = `${apiBase()}/api/transfers/download/file?folder=${S.currentFolderId}&filePath=${encodeURIComponent(filePath)}`;
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.setAttribute('Authorization', 'Bearer ' + S.authToken); // Can't set in anchor; use fetch
+  // Use fetch-based download with auth
+  fetch(url, { headers: { 'Authorization': 'Bearer ' + S.authToken } })
+    .then(r => r.blob())
+    .then(blob => {
+      const burl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = burl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(burl);
+      toast(fileName + ' downloaded', 'success');
+    })
+    .catch(() => toast('Download failed', 'danger'));
+}
+
+// ── Transfers ────────────────────────────────────────────
+async function loadTransfers() {
+  const res = await api('GET', '/api/transfers');
+  const container = document.getElementById('transfers-list');
+
+  if (!res.success || !res.data?.length) {
+    document.getElementById('transfers-sub').textContent = 'No transfers';
+    container.innerHTML = `<div class="empty"><svg viewBox="0 0 40 40"><path d="M4 20h32M24 10l10 10-10 10"/></svg><p>No transfers yet</p></div>`;
+    return;
+  }
+
+  const running = res.data.filter(t => t.status === 'running').length;
+  document.getElementById('transfers-sub').textContent =
+    running > 0 ? `${running} running` : `${res.data.length} total`;
+
+  container.innerHTML = `<div class="card" style="margin:12px">` + res.data.map(t => {
+    const pct = Math.round(t.progressPercent);
+    const statusCls = { running: 'status-running', completed: 'status-completed', paused: 'status-paused', failed: 'status-failed', queued: 'status-queued', interrupted: 'status-failed', resuming: 'status-running', cancelled: 'status-queued' }[t.status] || 'status-queued';
+    return `
+    <div class="transfer-item">
+      <div class="ti-head">
+        <span class="ti-name">${esc(t.fileName)}</span>
+        <span class="ti-status ${statusCls}">${t.status}</span>
+      </div>
+      <div class="ti-meta">
+        ${t.direction === 'upload' ? '↑ Upload' : '↓ Download'} · ${formatSize(t.fileSize)}
+        ${t.transferSpeed > 0 ? ' · ' + formatSpeed(t.transferSpeed) : ''}
+      </div>
+      ${['running','resuming'].includes(t.status) ? `<div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>` : ''}
+      ${t.status === 'completed' ? `<div class="prog-bar"><div class="prog-fill done" style="width:100%"></div></div>` : ''}
+      <div class="ti-actions">
+        ${t.status === 'running' ? `<button class="btn btn-sm btn-ghost" onclick="controlTransfer('${t.id}','pause')">Pause</button>` : ''}
+        ${['paused','interrupted','failed'].includes(t.status) ? `<button class="btn btn-sm" style="flex:0" onclick="controlTransfer('${t.id}','resume')">Resume</button>` : ''}
+        ${!['completed','cancelled'].includes(t.status) ? `<button class="btn btn-sm btn-danger" style="flex:0" onclick="controlTransfer('${t.id}','cancel')">Cancel</button>` : ''}
+      </div>
+    </div>`;
+  }).join('') + `</div>`;
+}
+
+async function controlTransfer(id, action) {
+  const res = await api('POST', `/api/transfers/${id}/${action}`);
+  if (res.success) loadTransfers();
+  else toast(res.error || 'Error', 'danger');
+}
+
+function refreshTransfers() { loadTransfers(); }
+
+// ── Utils ─────────────────────────────────────────────────
+function detectDeviceType() {
+  const ua = navigator.userAgent;
+  if (/iPad/i.test(ua)) return 'tablet';
+  if (/iPhone|Android/i.test(ua)) return 'mobile';
+  return 'unknown';
+}
+function formatSize(bytes) {
+  if (!bytes) return '0 B';
+  const units = ['B','KB','MB','GB'];
+  let i = 0; let v = bytes;
+  while (v >= 1024 && i < 3) { v /= 1024; i++; }
+  return v.toFixed(i > 0 ? 1 : 0) + ' ' + units[i];
+}
+function formatSpeed(bps) {
+  return formatSize(bps) + '/s';
+}
+function formatEta(seconds) {
+  if (seconds < 60) return Math.round(seconds) + 's';
+  if (seconds < 3600) return Math.round(seconds / 60) + 'm';
+  return (seconds / 3600).toFixed(1) + 'h';
+}
+function fileIcon(mime) {
+  if (!mime) return '📄';
+  if (mime.startsWith('image/')) return '🖼️';
+  if (mime.startsWith('video/')) return '🎬';
+  if (mime.startsWith('audio/')) return '🎵';
+  if (mime.includes('pdf')) return '📕';
+  if (mime.includes('zip') || mime.includes('tar') || mime.includes('gzip')) return '🗜️';
+  return '📄';
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function showError(id, msg) { const el = document.getElementById(id + '-error'); if (el) { el.textContent = msg; el.classList.add('show'); } }
+function hideError(id) { const el = document.getElementById(id + '-error'); if (el) el.classList.remove('show'); }
+function setLoading(id, loading) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  btn.disabled = loading;
+  btn.innerHTML = loading
+    ? '<div class="spinner"></div> Connecting…'
+    : '<svg viewBox="0 0 17 17" style="width:17px;height:17px;stroke:currentColor;stroke-width:1.8;fill:none"><path d="M3 8.5h11M9.5 4l5 4.5-5 4.5"/></svg> Connect';
+}
+
+let toastId = 0;
+function toast(msg, type) {
+  type = type || 'info';
+  const colors = { success: 'var(--success)', danger: 'var(--danger)', warning: 'var(--warning)', info: 'var(--muted)' };
+  const id = 'toast-' + (++toastId);
+  const wrap = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.id = id;
+  el.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${colors[type]};flex-shrink:0"></span><span style="flex:1">${esc(msg)}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 300ms'; setTimeout(() => el.remove(), 300); }, 3500);
+}
+</script>
+</body>
+</html>

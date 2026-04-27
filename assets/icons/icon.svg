@@ -1,0 +1,22 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <!-- SyncLink — app icon 1024x1024 -->
+  <!-- Convert to: icon.icns (macOS), icon.ico (Windows), icon.png (Linux) -->
+
+  <!-- Background -->
+  <rect width="1024" height="1024" rx="224" fill="#0d1117"/>
+
+  <!-- Inner border — very subtle -->
+  <rect x="10" y="10" width="1004" height="1004" rx="216" fill="none" stroke="#21262d" stroke-width="1.5"/>
+
+  <!-- Mark: left vertical bar (the "anchor" of the arrow) -->
+  <rect x="286" y="332" width="80" height="360" rx="14" fill="#58a6ff"/>
+
+  <!-- Mark: horizontal shaft -->
+  <rect x="362" y="472" width="296" height="80" rx="0" fill="#58a6ff"/>
+
+  <!-- Mark: arrow head (right-pointing chevron) -->
+  <polygon points="658,436 754,512 658,588" fill="#58a6ff"/>
+
+  <!-- Subtle outer glow ring -->
+  <rect x="10" y="10" width="1004" height="1004" rx="216" fill="none" stroke="#58a6ff" stroke-width="0.8" opacity="0.10"/>
+</svg>

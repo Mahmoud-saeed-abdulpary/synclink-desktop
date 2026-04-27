@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SyncLink Desktop</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#21262d;--surface3:#2d333b;
+  --border:#30363d;--border2:#484f58;
+  --primary:#58a6ff;--primary-bg:rgba(88,166,255,0.08);--primary-dim:rgba(88,166,255,0.15);
+  --accent:#f78166;
+  --text:#c9d1d9;--muted:#8b949e;--subtle:#6e7681;
+  --success:#3fb950;--warning:#d29922;--danger:#f85149;
+  --radius:6px;--sidebar:240px;
+  --font:'DM Sans',-apple-system,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:13.5px;line-height:1.5;min-height:100vh;display:flex;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;flex-shrink:0}
+.brand{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;font-size:14px;font-weight:500;user-select:none}
+.brand-mark{width:22px;height:22px;background:var(--primary);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-mark svg{width:13px;height:13px;stroke:#0d1117;stroke-width:2.2;fill:none}
+nav{padding:6px 0;flex:1;overflow-y:auto}
+.nav-group-label{padding:10px 16px 3px;font-size:11px;color:var(--subtle);text-transform:uppercase;letter-spacing:0.06em}
+.nav-link{display:flex;align-items:center;gap:9px;padding:6px 16px;color:var(--muted);cursor:pointer;border-left:2px solid transparent;font-size:13px;transition:color 100ms,background 100ms;user-select:none;position:relative}
+.nav-link:hover{color:var(--text);background:rgba(139,148,158,0.07)}
+.nav-link.active{color:var(--text);border-left-color:var(--primary);background:var(--primary-bg)}
+.nav-link svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;stroke-width:1.8;fill:none}
+.nav-count{margin-left:auto;font-size:11px;font-family:var(--mono);background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:0 5px;color:var(--muted)}
+.sidebar-footer{border-top:1px solid var(--border);padding:10px 16px;font-size:12px;color:var(--subtle)}
+.footer-row{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.dot-green{background:var(--success)}.dot-yellow{background:var(--warning)}.dot-red{background:var(--danger)}.dot-gray{background:var(--subtle)}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;height:100vh}
+.topbar{padding:11px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:12px}
+.page-title{font-size:13.5px;font-weight:500}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.content{flex:1;overflow-y:auto;padding:18px 22px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:var(--radius);border:1px solid var(--border);background:transparent;color:var(--text);font-size:12.5px;font-family:var(--font);cursor:pointer;transition:background 100ms,border-color 100ms;white-space:nowrap;line-height:1.4}
+.btn:hover{background:var(--surface2);border-color:var(--border2)}
+.btn:active{background:var(--surface3)}
+.btn svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.8;fill:none;flex-shrink:0}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#0d1117;font-weight:500}
+.btn-primary:hover{background:#79c0ff;border-color:#79c0ff}
+.btn-danger{border-color:var(--danger);color:var(--danger)}
+.btn-danger:hover{background:rgba(248,81,73,0.1)}
+.btn-ghost{border-color:transparent;color:var(--muted)}
+.btn-ghost:hover{color:var(--text);background:var(--surface2);border-color:var(--border)}
+.btn-sm{padding:3px 8px;font-size:12px}
+.btn-icon{padding:5px 6px}
+
+/* ── SECTION ── */
+.section{margin-bottom:22px}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.section-title{font-size:13px;font-weight:500}
+
+/* ── TABLE ── */
+.table-wrap{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:var(--surface);padding:7px 13px;text-align:left;font-size:11.5px;font-weight:500;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background 80ms}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(139,148,158,0.04)}
+td{padding:9px 13px;color:var(--text);vertical-align:middle}
+.td-mono{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.td-dim{color:var(--muted);font-size:12.5px}
+.td-actions{display:flex;align-items:center;gap:4px;justify-content:flex-end}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:4px;font-size:11.5px;font-weight:500;border:1px solid;line-height:1.4}
+.badge-active{color:#3fb950;background:rgba(63,185,80,0.1);border-color:rgba(63,185,80,0.25)}
+.badge-paused{color:var(--warning);background:rgba(210,153,34,0.1);border-color:rgba(210,153,34,0.25)}
+.badge-disconnected{color:var(--subtle);background:rgba(110,118,129,0.1);border-color:rgba(110,118,129,0.25)}
+.badge-ended{color:var(--subtle);background:rgba(110,118,129,0.1);border-color:rgba(110,118,129,0.25)}
+.badge-blocked{color:var(--danger);background:rgba(248,81,73,0.1);border-color:rgba(248,81,73,0.25)}
+.badge-running{color:var(--primary);background:rgba(88,166,255,0.1);border-color:rgba(88,166,255,0.25)}
+.badge-failed{color:var(--danger);background:rgba(248,81,73,0.1);border-color:rgba(248,81,73,0.25)}
+.badge-completed{color:#3fb950;background:rgba(63,185,80,0.1);border-color:rgba(63,185,80,0.25)}
+.badge-queued{color:var(--muted);background:rgba(139,148,158,0.1);border-color:rgba(139,148,158,0.2)}
+.badge-interrupted{color:var(--accent);background:rgba(247,129,102,0.1);border-color:rgba(247,129,102,0.25)}
+.badge-trusted{color:#79c0ff;background:rgba(121,192,255,0.1);border-color:rgba(121,192,255,0.2)}
+.badge-browser{color:#a5d6ff;background:rgba(165,214,255,0.08);border-color:rgba(165,214,255,0.2)}
+
+/* ── PROGRESS ── */
+.prog-row{display:flex;align-items:center;gap:9px}
+.prog-bar{flex:1;height:3px;background:var(--surface3);border-radius:2px;overflow:hidden;min-width:70px}
+.prog-fill{height:100%;border-radius:2px;background:var(--primary)}
+.prog-fill.pf-success{background:var(--success)}.prog-fill.pf-danger{background:var(--danger)}.prog-fill.pf-warning{background:var(--warning)}
+.prog-pct{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:30px;text-align:right}
+
+/* ── SUMMARY BAR ── */
+.summary-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 16px;display:flex;gap:20px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.sum-item{display:flex;align-items:center;gap:7px}
+.sum-label{font-size:12px;color:var(--muted)}
+.sum-val{font-size:13px;font-weight:500}
+.sum-divider{width:1px;height:16px;background:var(--border)}
+
+/* ── PANEL (settings) ── */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+.panel-head{padding:11px 15px;border-bottom:1px solid var(--border);font-size:13px;font-weight:500}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:10px 15px;border-bottom:1px solid var(--border);gap:16px}
+.setting-row:last-child{border-bottom:none}
+.setting-left{}
+.setting-label{font-size:13px}
+.setting-desc{font-size:12px;color:var(--muted);margin-top:1px}
+.setting-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+
+/* ── TOGGLE ── */
+.toggle{width:34px;height:19px;background:var(--surface3);border:1px solid var(--border2);border-radius:10px;position:relative;cursor:pointer;flex-shrink:0;transition:background 150ms,border-color 150ms}
+.toggle.on{background:var(--primary);border-color:var(--primary)}
+.toggle::after{content:'';position:absolute;width:13px;height:13px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left 150ms}
+.toggle.on::after{left:17px}
+
+/* ── SELECT / INPUT ── */
+.sel{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font);font-size:12.5px;padding:4px 8px;cursor:pointer;outline:none;appearance:none}
+.inp{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font);font-size:13px;padding:5px 10px;outline:none;width:100%}
+.inp:focus{border-color:var(--primary)}
+
+/* ── SETTINGS LAYOUT ── */
+.settings-wrap{display:flex;gap:0;min-height:100%}
+.settings-sidenav{width:168px;flex-shrink:0;border-right:1px solid var(--border);padding:6px 0}
+.snav-item{padding:6px 14px;font-size:13px;cursor:pointer;color:var(--muted);border-left:2px solid transparent;transition:color 100ms,background 100ms}
+.snav-item:hover{color:var(--text);background:rgba(139,148,158,0.07)}
+.snav-item.active{color:var(--text);border-left-color:var(--primary);background:var(--primary-bg)}
+.settings-body{flex:1;padding:16px 20px;overflow-y:auto}
+
+/* ── PERM GRID ── */
+.perm-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border)}
+.perm-row{display:flex;align-items:center;gap:8px;padding:8px 15px;border-bottom:1px solid var(--border);font-size:12.5px}
+.perm-row:nth-child(odd){border-right:1px solid var(--border)}
+.perm-row:last-child,.perm-row:nth-last-child(2):nth-child(odd){border-bottom:none}
+.chk{width:14px;height:14px;border:1px solid var(--border2);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background 100ms,border-color 100ms}
+.chk.on{background:var(--primary);border-color:var(--primary)}
+.chk.on::after{content:'';display:block;width:8px;height:6px;border-left:1.5px solid #0d1117;border-bottom:1.5px solid #0d1117;transform:rotate(-45deg) translate(1px,-1px)}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(1,4,9,0.75);z-index:200;align-items:center;justify-content:center}
+.overlay.show{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:8px;width:340px;overflow:hidden}
+.modal-head{padding:16px 18px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:14px;font-weight:500}
+.modal-body{padding:18px}
+.qr-box{width:188px;height:188px;background:#fff;border-radius:4px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.qr-url{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center;word-break:break-all;margin-bottom:14px}
+.modal-footer{padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+
+/* ── TOASTS ── */
+.toast-container{position:fixed;bottom:18px;right:18px;z-index:300;display:flex;flex-direction:column;gap:7px}
+.toast{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:9px 13px;font-size:12.5px;display:flex;align-items:center;gap:9px;min-width:240px;max-width:320px;animation:tin 200ms ease}
+@keyframes tin{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+.toast-icon{width:16px;height:16px;flex-shrink:0}
+
+/* ── SHARED FILES ── */
+.file-row{display:flex;align-items:center;gap:11px;padding:9px 13px;border-bottom:1px solid var(--border);font-size:13px;cursor:default}
+.file-row:last-child{border-bottom:none}
+.file-row:hover{background:rgba(139,148,158,0.04)}
+.file-icon{width:28px;height:28px;border-radius:4px;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.file-info{flex:1;min-width:0}
+.file-name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-meta{font-size:11.5px;color:var(--muted)}
+
+/* ── DEVICE DETAIL ── */
+.detail-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-top:10px;overflow:hidden}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-bottom:1px solid var(--border)}
+.detail-cell{padding:10px 14px;border-right:1px solid var(--border)}
+.detail-cell:last-child{border-right:none}
+.dc-label{font-size:11px;color:var(--muted);margin-bottom:3px}
+.dc-val{font-size:13px;font-weight:500}
+
+/* ── MISC ── */
+.page{display:none}.page.active{display:block}
+.row{display:flex;align-items:center;gap:8px}
+.col2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
+hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+.mono{font-family:var(--mono);font-size:12px}
+.muted{color:var(--muted)}
+.danger-text{color:var(--danger)}
+.success-text{color:var(--success)}
+.primary-text{color:var(--primary)}
+.tag{font-size:11px;padding:1px 6px;border-radius:3px;border:1px solid var(--border);color:var(--muted)}
+.dir-badge{font-size:11.5px;color:var(--muted);font-family:var(--mono);background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:1px 6px}
+.info-note{font-size:12px;color:var(--muted);padding:8px 0}
+</style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 14 14"><path d="M2 7h10M7 2l5 5-5 5"/></svg>
+    </div>
+    SyncLink
+  </div>
+  <nav>
+    <div class="nav-group-label">Overview</div>
+    <div class="nav-link active" onclick="showPage('dashboard',this)">
+      <svg viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-link" onclick="showPage('devices',this)">
+      <svg viewBox="0 0 16 16"><rect x="1" y="3" width="10" height="8" rx="1"/><path d="M11 7h4"/><circle cx="13" cy="7" r="1.5"/><path d="M4 11v2M7 11v2"/></svg>
+      Devices
+      <span class="nav-count">3</span>
+    </div>
+    <div class="nav-group-label">Transfers</div>
+    <div class="nav-link" onclick="showPage('sessions',this)">
+      <svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h8M2 12h10"/><circle cx="13" cy="8" r="2"/></svg>
+      Sessions
+      <span class="nav-count">2</span>
+    </div>
+    <div class="nav-link" onclick="showPage('transfers',this)">
+      <svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/><path d="M13 4V3M3 4v9"/></svg>
+      Transfers
+      <span class="nav-count">5</span>
+    </div>
+    <div class="nav-group-label">Files</div>
+    <div class="nav-link" onclick="showPage('shared',this)">
+      <svg viewBox="0 0 16 16"><path d="M2 4a1 1 0 011-1h3l2 2h5a1 1 0 011 1v6a1 1 0 01-1 1H3a1 1 0 01-1-1V4z"/></svg>
+      Shared Folders
+    </div>
+    <div class="nav-group-label">System</div>
+    <div class="nav-link" onclick="showPage('settings',this)">
+      <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5"/><path d="M8 2v1.5M8 12.5V14M2 8h1.5M12.5 8H14M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M3.5 12.5l1.1-1.1M11.4 4.6l1.1-1.1"/></svg>
+      Settings
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="footer-row"><div class="dot dot-green"></div>Server running on :3847</div>
+    <div class="footer-row" style="margin-top:3px"><div class="dot dot-gray"></div>192.168.1.104</div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+  <div class="topbar">
+    <span class="page-title" id="page-title">Dashboard</span>
+    <div class="topbar-right">
+      <button class="btn btn-sm" onclick="showQR()">
+        <svg viewBox="0 0 13 13" style="width:12px;height:12px;stroke:currentColor;stroke-width:1.8;fill:none"><rect x="1" y="1" width="4" height="4" rx="0.5"/><rect x="8" y="1" width="4" height="4" rx="0.5"/><rect x="1" y="8" width="4" height="4" rx="0.5"/><path d="M8 8h1M10 8h1M8 10h2M11 10v1M11 8v1"/></svg>
+        Pair Device
+      </button>
+      <button class="btn btn-primary btn-sm" onclick="toast('Transfer started','running')">
+        <svg viewBox="0 0 13 13" style="width:12px;height:12px;stroke:#0d1117;stroke-width:2;fill:none"><path d="M6.5 1.5v10M2 6l4.5 5.5L11 6"/></svg>
+        Quick Send
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="summary-bar">
+        <div class="sum-item"><div class="dot dot-green"></div><span class="sum-label">Devices</span><span class="sum-val">3 connected</span></div>
+        <div class="sum-divider"></div>
+        <div class="sum-item"><span class="sum-label">Active sessions</span><span class="sum-val primary-text">2</span></div>
+        <div class="sum-divider"></div>
+        <div class="sum-item"><span class="sum-label">Running transfers</span><span class="sum-val">2</span></div>
+        <div class="sum-divider"></div>
+        <div class="sum-item"><span class="sum-label">Today transferred</span><span class="sum-val">4.7 GB</span></div>
+        <div class="sum-divider"></div>
+        <div class="sum-item"><span class="sum-label">Save path</span><span class="sum-val mono">/Users/me/SyncLink</span></div>
+      </div>
+
+      <div class="col2">
+        <div class="section">
+          <div class="section-header">
+            <span class="section-title">Connected Devices</span>
+            <button class="btn btn-ghost btn-sm" onclick="showPage('devices',null)">View all</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Device</th><th>Status</th><th>Session</th><th>Last seen</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><div class="row"><div class="dot dot-green"></div>Mohammed's iPhone</div></td>
+                  <td><span class="badge badge-active">Active</span></td>
+                  <td><span class="badge badge-browser">Browser</span></td>
+                  <td class="td-dim">just now</td>
+                </tr>
+                <tr>
+                  <td><div class="row"><div class="dot dot-green"></div>Galaxy S24</div></td>
+                  <td><span class="badge badge-active">Active</span></td>
+                  <td><span class="badge badge-browser">Browser</span></td>
+                  <td class="td-dim">1 min ago</td>
+                </tr>
+                <tr>
+                  <td><div class="row"><div class="dot dot-gray"></div>Work iPad</div></td>
+                  <td><span class="badge badge-disconnected">Disconnected</span></td>
+                  <td>—</td>
+                  <td class="td-dim">2h ago</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-header">
+            <span class="section-title">Active Transfers</span>
+            <button class="btn btn-ghost btn-sm" onclick="showPage('transfers',null)">View all</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>File</th><th>Progress</th><th>Speed</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="file-name" style="max-width:160px">vacation_2024.zip</div>
+                    <div class="td-dim" style="font-size:11.5px">iPhone → PC</div>
+                  </td>
+                  <td>
+                    <div class="prog-row"><div class="prog-bar"><div class="prog-fill" style="width:63%"></div></div><span class="prog-pct">63%</span></div>
+                  </td>
+                  <td class="td-mono">8.4 MB/s</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="file-name" style="max-width:160px">report_final.pdf</div>
+                    <div class="td-dim" style="font-size:11.5px">PC → Galaxy</div>
+                  </td>
+                  <td>
+                    <div class="prog-row"><div class="prog-bar"><div class="prog-fill" style="width:88%"></div></div><span class="prog-pct">88%</span></div>
+                  </td>
+                  <td class="td-mono">2.1 MB/s</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="file-name" style="max-width:160px">backup_nov.tar.gz</div>
+                    <div class="td-dim" style="font-size:11.5px">iPhone → PC</div>
+                  </td>
+                  <td>
+                    <div class="prog-row"><div class="prog-bar"><div class="prog-fill pf-warning" style="width:31%"></div></div><span class="prog-pct">31%</span></div>
+                  </td>
+                  <td class="td-mono">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <span class="section-title">Recent Completed</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>File</th><th>Direction</th><th>Size</th><th>Duration</th><th>Completed</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>project_assets.zip</td>
+                <td><span class="dir-badge">PC → iPhone</span></td>
+                <td class="td-mono">1.2 GB</td>
+                <td class="td-mono">2m 18s</td>
+                <td class="td-dim">Today 14:32</td>
+                <td><span class="badge badge-completed">Completed</span></td>
+              </tr>
+              <tr>
+                <td>photos_batch.tar</td>
+                <td><span class="dir-badge">iPhone → PC</span></td>
+                <td class="td-mono">840 MB</td>
+                <td class="td-mono">1m 44s</td>
+                <td class="td-dim">Today 13:51</td>
+                <td><span class="badge badge-completed">Completed</span></td>
+              </tr>
+              <tr>
+                <td>recording_raw.mov</td>
+                <td><span class="dir-badge">Galaxy → PC</span></td>
+                <td class="td-mono">3.4 GB</td>
+                <td class="td-mono">7m 03s</td>
+                <td class="td-dim">Today 11:14</td>
+                <td><span class="badge badge-failed">Failed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ DEVICES ═══ -->
+    <div class="page" id="page-devices">
+      <div class="section">
+        <div class="section-header">
+          <span class="section-title">Paired Devices</span>
+          <button class="btn btn-sm" onclick="showQR()">
+            <svg viewBox="0 0 13 13" style="width:12px;height:12px;stroke:currentColor;stroke-width:1.8;fill:none"><path d="M6.5 1v12M1 6.5h12"/></svg>
+            Pair new device
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Device</th><th>Type</th><th>Trust</th><th>Session</th><th>Last seen</th><th>IP</th><th style="text-align:right">Actions</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="row">
+                    <div class="dot dot-green"></div>
+                    <div>
+                      <div style="font-weight:500">Mohammed's iPhone</div>
+                      <div class="td-dim" style="font-size:11.5px">iPhone 15 Pro · iOS 17.4</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="tag">Mobile</span></td>
+                <td><span class="badge badge-trusted">Trusted</span></td>
+                <td><span class="badge badge-active">Active</span></td>
+                <td class="td-dim">just now</td>
+                <td class="td-mono">192.168.1.107</td>
+                <td><div class="td-actions">
+                  <button class="btn btn-sm btn-ghost" onclick="toast('Session paused','warning')">Pause</button>
+                  <button class="btn btn-sm" onclick="openSessionDetail()">Details</button>
+                  <button class="btn btn-sm btn-danger" onclick="toast('Trust revoked','danger')">Revoke</button>
+                </div></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="row">
+                    <div class="dot dot-green"></div>
+                    <div>
+                      <div style="font-weight:500">Galaxy S24</div>
+                      <div class="td-dim" style="font-size:11.5px">Samsung · Android 14</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="tag">Mobile</span></td>
+                <td><span class="badge badge-trusted">Trusted</span></td>
+                <td><span class="badge badge-active">Active</span></td>
+                <td class="td-dim">1 min ago</td>
+                <td class="td-mono">192.168.1.113</td>
+                <td><div class="td-actions">
+                  <button class="btn btn-sm btn-ghost" onclick="toast('Session paused','warning')">Pause</button>
+                  <button class="btn btn-sm">Details</button>
+                  <button class="btn btn-sm btn-danger" onclick="toast('Trust revoked','danger')">Revoke</button>
+                </div></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="row">
+                    <div class="dot dot-gray"></div>
+                    <div>
+                      <div style="font-weight:500">Work iPad</div>
+                      <div class="td-dim" style="font-size:11.5px">iPad Pro 12.9" · iPadOS 17</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="tag">Tablet</span></td>
+                <td><span class="badge badge-trusted">Trusted</span></td>
+                <td><span class="badge badge-disconnected">Disconnected</span></td>
+                <td class="td-dim">2h ago</td>
+                <td class="td-mono">—</td>
+                <td><div class="td-actions">
+                  <button class="btn btn-sm" onclick="toast('Waiting for device to connect','running')">Connect</button>
+                  <button class="btn btn-sm">Details</button>
+                  <button class="btn btn-sm btn-danger" onclick="toast('Trust revoked','danger')">Revoke</button>
+                </div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Device detail panel -->
+        <div class="detail-panel" id="device-detail" style="display:none">
+          <div style="padding:12px 15px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+            <span style="font-weight:500;font-size:13px">Mohammed's iPhone — Session Detail</span>
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('device-detail').style.display='none'">Close</button>
+          </div>
+          <div class="detail-grid">
+            <div class="detail-cell"><div class="dc-label">Session ID</div><div class="dc-val mono">sess_a1b2c3d4</div></div>
+            <div class="detail-cell"><div class="dc-label">Save path</div><div class="dc-val mono">/SyncLink/iPhone/</div></div>
+            <div class="detail-cell"><div class="dc-label">Password</div><div class="dc-val">Disabled</div></div>
+          </div>
+          <div class="detail-grid" style="border-top:none">
+            <div class="detail-cell"><div class="dc-label">Direction</div><div class="dc-val">Bidirectional</div></div>
+            <div class="detail-cell"><div class="dc-label">Heartbeat</div><div class="dc-val success-text">OK — 840ms</div></div>
+            <div class="detail-cell"><div class="dc-label">Expiration</div><div class="dc-val">Never</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SESSIONS ═══ -->
+    <div class="page" id="page-sessions">
+      <div class="section">
+        <div class="section-header">
+          <span class="section-title">Sessions</span>
+          <div class="row">
+            <span class="muted" style="font-size:12px">2 active · 1 paused</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Session</th><th>Device</th><th>Status</th><th>Direction</th><th>Password</th><th>Save path</th><th style="text-align:right">Actions</th></tr></thead>
+            <tbody>
+              <tr id="sess-row-1">
+                <td>
+                  <div style="font-weight:500">iPhone Session</div>
+                  <div class="td-mono">sess_a1b2c3d4</div>
+                </td>
+                <td>Mohammed's iPhone</td>
+                <td><span class="badge badge-active">Active</span></td>
+                <td><span class="dir-badge">↔ Both</span></td>
+                <td><span class="muted">Off</span></td>
+                <td class="td-mono">/SyncLink/iPhone/</td>
+                <td><div class="td-actions">
+                  <button class="btn btn-sm btn-ghost" onclick="pauseSession(1)">Pause</button>
+                  <button class="btn btn-sm" onclick="openPermPanel(1)">Permissions</button>
+                  <button class="btn btn-sm btn-danger" onclick="toast('Session terminated','danger')">End</button>
+                </div></td>
+              </tr>
+              <tr id="sess-row-2">
+                <td>
+                  <div style="font-weight:500">Galaxy Session</div>
+                  <div class="td-mono">sess_e5f6g7h8</div>
+                </td>
+                <td>Galaxy S24</td>
+                <td><span class="badge badge-active">Active</span></td>
+                <td><span class="dir-badge">→ PC only</span></td>
+                <td><span class="success-text" style="font-size:12.5px">Enabled</span></td>
+                <td class="td-mono">/SyncLink/Galaxy/</td>
+                <td><div class="td-actions">
+                  <button class="btn btn-sm btn-ghost" onclick="toast('Session paused','warning')">Pause</button>
+                  <button class="btn btn-sm" onclick="openPermPanel(2)">Permissions</button>
+                  <button class="btn btn-sm btn-danger" onclick="toast('Session terminated','danger')">End</button>
+                </div></td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="font-weight:500">iPad Session</div>
+                  <div class="td-mono">sess_i9j0k1l2</div>
+                </td>
+                <td>Work iPad</td>
+                <td><span class="badge badge-disconnected">Disconnected</span></td>
+                <td><span class="dir-badge">← Mobile only</span></td>
+                <td><span class="muted">Off</span></td>
+                <td class="td-mono">/SyncLink/iPad/</td>
+                <td><div class="td-actions">
+                  <button class="btn btn-sm btn-ghost">Resume</button>
+                  <button class="btn btn-sm">Permissions</button>
+                  <button class="btn btn-sm btn-danger" onclick="toast('Session terminated','danger')">End</button>
+                </div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Permissions panel -->
+      <div class="panel" id="perm-panel" style="display:none">
+        <div class="panel-head" style="display:flex;align-items:center;justify-content:space-between">
+          <span id="perm-panel-title">Permissions — iPhone Session</span>
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('perm-panel').style.display='none'">Close</button>
+        </div>
+        <div style="padding:12px 15px;border-bottom:1px solid var(--border)">
+          <div class="row" style="gap:12px;flex-wrap:wrap">
+            <span style="font-size:12.5px;color:var(--muted)">Direction mode:</span>
+            <label style="display:flex;align-items:center;gap:5px;font-size:12.5px;cursor:pointer"><input type="radio" name="dir" checked> Bidirectional</label>
+            <label style="display:flex;align-items:center;gap:5px;font-size:12.5px;cursor:pointer"><input type="radio" name="dir"> Mobile → PC only</label>
+            <label style="display:flex;align-items:center;gap:5px;font-size:12.5px;cursor:pointer"><input type="radio" name="dir"> PC → Mobile only</label>
+            <label style="display:flex;align-items:center;gap:5px;font-size:12.5px;cursor:pointer"><input type="radio" name="dir"> Restricted (approval)</label>
+          </div>
+        </div>
+        <div class="perm-grid">
+          <div class="perm-row"><div class="chk on" onclick="toggleChk(this)"></div>Allow remote file browsing</div>
+          <div class="perm-row"><div class="chk on" onclick="toggleChk(this)"></div>Allow upload to PC</div>
+          <div class="perm-row"><div class="chk on" onclick="toggleChk(this)"></div>Allow download from PC</div>
+          <div class="perm-row"><div class="chk" onclick="toggleChk(this)"></div>Allow delete requests</div>
+          <div class="perm-row"><div class="chk" onclick="toggleChk(this)"></div>Allow rename requests</div>
+          <div class="perm-row"><div class="chk on" onclick="toggleChk(this)"></div>Allow overwrite existing files</div>
+          <div class="perm-row"><div class="chk" onclick="toggleChk(this)"></div>Require approval before receive</div>
+          <div class="perm-row"><div class="chk on" onclick="toggleChk(this)"></div>Allow folder browsing</div>
+          <div class="perm-row"><div class="chk on" onclick="toggleChk(this)"></div>Allow media preview</div>
+          <div class="perm-row"><div class="chk" onclick="toggleChk(this)"></div>Require password on reconnect</div>
+        </div>
+        <div style="padding:11px 15px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px">
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('perm-panel').style.display='none'">Cancel</button>
+          <button class="btn btn-primary btn-sm" onclick="toast('Permissions saved','success');document.getElementById('perm-panel').style.display='none'">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TRANSFERS ═══ -->
+    <div class="page" id="page-transfers">
+      <div class="section">
+        <div class="section-header">
+          <span class="section-title">Transfer Queue</span>
+          <div class="row">
+            <button class="btn btn-sm btn-ghost" onclick="toast('All paused','warning')">Pause all</button>
+            <button class="btn btn-sm btn-ghost" onclick="toast('All resumed','running')">Resume all</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>File</th><th>From → To</th><th>Size</th><th>Progress</th><th>Speed</th><th>ETA</th><th>Status</th><th>Chunks</th><th style="text-align:right">Actions</th></tr></thead>
+            <tbody id="transfer-tbody">
+              <tr id="tr-1">
+                <td>
+                  <div style="font-weight:500;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">vacation_2024.zip</div>
+                  <div class="td-mono">txf_a1b2c3</div>
+                </td>
+                <td class="td-dim">iPhone → PC</td>
+                <td class="td-mono">2.3 GB</td>
+                <td><div class="prog-row"><div class="prog-bar"><div class="prog-fill" style="width:63%"></div></div><span class="prog-pct">63%</span></div></td>
+                <td class="td-mono">8.4 MB/s</td>
+                <td class="td-mono">2m 41s</td>
+                <td><span class="badge badge-running">Running</span></td>
+                <td class="td-mono">126/200</td>
+                <td><div class="td-actions">
+                  <button class="btn btn-sm btn-ghost" onclick="pauseTransfer('tr-1')">Pause</button>
+                  <button class="btn btn-sm btn-danger" onclick="cancelTransfer('tr-1')">Cancel</button>
+                </div></td>
+              </tr>
+              <tr id="tr-2">
+                <td>
+                  <div style="font-weight:500">report_final.pdf</div>
+                  <div class="td-mono">txf_d4e5f6</div>
+                </td>
+                <td class="td-dim">PC → Galaxy</td>
+                <td class="td-mono">4.8 MB</td>
+                <td><div class="prog-row"><div class="prog-bar"><div class="prog-fill" style="width:88%"></div></div><span class="prog-pct">88%</span></div></td>
+                <td class="td-mono">2.1 MB/s</td>
+                <td class="td-mono">0m 11s</td>
+                <td><span class="badge badge-running">Running</span></td>
+                <td class="td-mono">44/50</td>
+                <td><div class="td-actions">
+                  <button class="btn btn-sm btn-ghost" onclick="pauseTransfer('tr-2')">Pause</button>
+                  <button class="btn btn-sm btn-danger" onclick="cancelTransfer('tr-2')">Cancel</button>
+                </div></td>
+              </tr>
+              <tr id="tr-3">
+                <td>
+                  <div style="font-weight:500">backup_nov.tar.gz</div>
+                  <div class="td-mono">txf_g7h8i9</div>
+                </td>
+                <td class="td-dim">iPhone → PC</td>
+                <td class="td-mono">8.1 GB</td>
+                <td><div class="prog-row"><div class="prog-bar"><div class="prog-fill pf-warning" style="width:31%"></div></div><span class="prog-pct">31%</span></div></td>
+                <td class="td-mono">—</td>
+                <td class="td-mono">—</td>
+                <td><span class="badge badge-interrupted">Interrupted</span></td>
+                <td class="td-mono">199/648</td>
+                <td><div class="td-actions">
+                  <button class="btn btn-sm" onclick="toast('Transfer resuming from chunk 199','running')">Resume</button>
+                  <button class="btn btn-sm btn-danger" onclick="cancelTransfer('tr-3')">Cancel</button>
+                </div></td>
+              </tr>
+              <tr id="tr-4">
+                <td>
+                  <div style="font-weight:500">raw_footage_4k.mp4</div>
+                  <div class="td-mono">txf_j0k1l2</div>
+                </td>
+                <td class="td-dim">PC → iPhone</td>
+                <td class="td-mono">12.4 GB</td>
+                <td><div class="prog-row"><div class="prog-bar"><div class="prog-fill" style="width:0%"></div></div><span class="prog-pct">0%</span></div></td>
+                <td class="td-mono">—</td>
+                <td class="td-mono">—</td>
+                <td><span class="badge badge-queued">Queued</span></td>
+                <td class="td-mono">0/992</td>
+                <td><div class="td-actions">
+                  <button class="btn btn-sm btn-danger" onclick="cancelTransfer('tr-4')">Cancel</button>
+                </div></td>
+              </tr>
+              <tr id="tr-5">
+                <td>
+                  <div style="font-weight:500">recording_raw.mov</div>
+                  <div class="td-mono">txf_m3n4o5</div>
+                </td>
+                <td class="td-dim">Galaxy → PC</td>
+                <td class="td-mono">3.4 GB</td>
+                <td><div class="prog-row"><div class="prog-bar"><div class="prog-fill pf-danger" style="width:54%"></div></div><span class="prog-pct">54%</span></div></td>
+                <td class="td-mono">—</td>
+                <td class="td-mono">—</td>
+                <td><span class="badge badge-failed">Failed</span></td>
+                <td class="td-mono">437/720</td>
+                <td><div class="td-actions">
+                  <button class="btn btn-sm" onclick="toast('Retrying from chunk 437','running')">Retry</button>
+                  <button class="btn btn-sm btn-danger" onclick="cancelTransfer('tr-5')">Remove</button>
+                </div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="info-note" style="margin-top:8px">Each transfer is isolated — pausing or cancelling one does not affect others or the active session.</div>
+      </div>
+    </div>
+
+    <!-- ═══ SHARED FILES ═══ -->
+    <div class="page" id="page-shared">
+      <div class="col2">
+        <div class="section">
+          <div class="section-header">
+            <span class="section-title">Shared Folders</span>
+            <button class="btn btn-sm" onclick="toast('Folder picker opened','running')">
+              <svg viewBox="0 0 13 13" style="width:12px;height:12px;stroke:currentColor;stroke-width:1.8;fill:none"><path d="M6.5 1v12M1 6.5h12"/></svg>
+              Add folder
+            </button>
+          </div>
+          <div class="table-wrap">
+            <div class="file-row">
+              <div class="file-icon">📁</div>
+              <div class="file-info">
+                <div class="file-name">/Users/me/Documents</div>
+                <div class="file-meta">Browse + Download · 3 sessions</div>
+              </div>
+              <button class="btn btn-ghost btn-sm btn-icon" onclick="toast('Folder removed','danger')">
+                <svg viewBox="0 0 13 13" style="width:12px;height:12px;stroke:currentColor;stroke-width:1.8;fill:none"><path d="M2 2l9 9M11 2l-9 9"/></svg>
+              </button>
+            </div>
+            <div class="file-row">
+              <div class="file-icon">📁</div>
+              <div class="file-info">
+                <div class="file-name">/Users/me/Desktop</div>
+                <div class="file-meta">Browse + Upload + Download · 2 sessions</div>
+              </div>
+              <button class="btn btn-ghost btn-sm btn-icon" onclick="toast('Folder removed','danger')">
+                <svg viewBox="0 0 13 13" style="width:12px;height:12px;stroke:currentColor;stroke-width:1.8;fill:none"><path d="M2 2l9 9M11 2l-9 9"/></svg>
+              </button>
+            </div>
+            <div class="file-row">
+              <div class="file-icon">📁</div>
+              <div class="file-info">
+                <div class="file-name">/Users/me/SyncLink/Incoming</div>
+                <div class="file-meta">Upload only · all sessions</div>
+              </div>
+              <button class="btn btn-ghost btn-sm btn-icon" onclick="toast('Folder removed','danger')">
+                <svg viewBox="0 0 13 13" style="width:12px;height:12px;stroke:currentColor;stroke-width:1.8;fill:none"><path d="M2 2l9 9M11 2l-9 9"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-header">
+            <span class="section-title">Recent Files</span>
+          </div>
+          <div class="table-wrap">
+            <div class="file-row">
+              <div class="file-icon">🎥</div>
+              <div class="file-info">
+                <div class="file-name">project_demo.mp4</div>
+                <div class="file-meta">1.2 GB · received from iPhone · today</div>
+              </div>
+            </div>
+            <div class="file-row">
+              <div class="file-icon">📄</div>
+              <div class="file-info">
+                <div class="file-name">Q4_report_v3.pdf</div>
+                <div class="file-meta">4.8 MB · sent to Galaxy · today</div>
+              </div>
+            </div>
+            <div class="file-row">
+              <div class="file-icon">🗜️</div>
+              <div class="file-info">
+                <div class="file-name">assets_pack.zip</div>
+                <div class="file-meta">342 MB · received from Galaxy · yesterday</div>
+              </div>
+            </div>
+            <div class="file-row">
+              <div class="file-icon">🖼️</div>
+              <div class="file-info">
+                <div class="file-name">ui_export_final.png</div>
+                <div class="file-meta">8.4 MB · sent to iPhone · yesterday</div>
+              </div>
+            </div>
+            <div class="file-row">
+              <div class="file-icon">📁</div>
+              <div class="file-info">
+                <div class="file-name">source_backup_oct.tar</div>
+                <div class="file-meta">2.9 GB · received from iPhone · 2 days ago</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header"><span class="section-title">Upload Destination per Session</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Session</th><th>Upload destination</th><th>Auto-sort by type</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td>iPhone Session</td>
+                <td class="td-mono">/Users/me/SyncLink/iPhone/</td>
+                <td><div class="toggle on" onclick="this.classList.toggle('on')"></div></td>
+                <td><button class="btn btn-ghost btn-sm" onclick="toast('Folder picker opened','running')">Change</button></td>
+              </tr>
+              <tr>
+                <td>Galaxy Session</td>
+                <td class="td-mono">/Users/me/SyncLink/Galaxy/</td>
+                <td><div class="toggle" onclick="this.classList.toggle('on')"></div></td>
+                <td><button class="btn btn-ghost btn-sm" onclick="toast('Folder picker opened','running')">Change</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SETTINGS ═══ -->
+    <div class="page" id="page-settings">
+      <div class="settings-wrap">
+        <div class="settings-sidenav">
+          <div class="snav-item active" onclick="showSettingsTab(this,'stab-general')">General</div>
+          <div class="snav-item" onclick="showSettingsTab(this,'stab-devices')">Devices</div>
+          <div class="snav-item" onclick="showSettingsTab(this,'stab-transfers')">Transfers</div>
+          <div class="snav-item" onclick="showSettingsTab(this,'stab-storage')">Storage</div>
+          <div class="snav-item" onclick="showSettingsTab(this,'stab-notifications')">Notifications</div>
+          <div class="snav-item" onclick="showSettingsTab(this,'stab-security')">Security</div>
+          <div class="snav-item" onclick="showSettingsTab(this,'stab-advanced')">Advanced</div>
+        </div>
+        <div class="settings-body">
+
+          <div id="stab-general">
+            <div class="panel">
+              <div class="panel-head">General</div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Theme</div><div class="setting-desc">App appearance</div></div>
+                <div class="setting-right"><select class="sel"><option>Dark</option><option>Light</option><option>System</option></select></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Language</div></div>
+                <div class="setting-right"><select class="sel"><option>English</option><option>Arabic</option><option>French</option></select></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Launch at startup</div><div class="setting-desc">Start SyncLink when system boots</div></div>
+                <div class="setting-right"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Minimize to tray on close</div><div class="setting-desc">Keep transfers running in background</div></div>
+                <div class="setting-right"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="stab-devices" style="display:none">
+            <div class="panel">
+              <div class="panel-head">Trusted Devices</div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Auto-trust on reconnect</div><div class="setting-desc">Trusted devices skip approval on return</div></div>
+                <div class="setting-right"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Require pairing password</div><div class="setting-desc">Phone must enter a code before connecting</div></div>
+                <div class="setting-right"><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Session timeout</div><div class="setting-desc">Auto-end inactive sessions after</div></div>
+                <div class="setting-right"><select class="sel"><option>Never</option><option>30 min</option><option>1 hour</option><option>4 hours</option><option>24 hours</option></select></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="stab-transfers" style="display:none">
+            <div class="panel">
+              <div class="panel-head">Transfer Engine</div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Max parallel transfers</div></div>
+                <div class="setting-right"><select class="sel"><option>1</option><option>2</option><option selected>3</option><option>5</option><option>Unlimited</option></select></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Chunk size</div><div class="setting-desc">Size of each chunk for resumable transfers</div></div>
+                <div class="setting-right"><select class="sel"><option>512 KB</option><option selected>1 MB</option><option>4 MB</option><option>8 MB</option></select></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Bandwidth limit</div></div>
+                <div class="setting-right"><select class="sel"><option selected>Unlimited</option><option>10 MB/s</option><option>5 MB/s</option><option>2 MB/s</option></select></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Checksum verification</div><div class="setting-desc">Verify file integrity after each transfer</div></div>
+                <div class="setting-right"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Auto-resume interrupted transfers</div></div>
+                <div class="setting-right"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="stab-storage" style="display:none">
+            <div class="panel">
+              <div class="panel-head">Storage Paths</div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Default save path</div><div class="setting-desc">Used when no per-session path is set</div></div>
+                <div class="setting-right">
+                  <span class="mono" style="font-size:12px;color:var(--muted)">/Users/me/SyncLink/</span>
+                  <button class="btn btn-ghost btn-sm" onclick="toast('Folder picker opened','running')">Change</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Auto-sort by file type</div><div class="setting-desc">Images, Videos, Documents folders</div></div>
+                <div class="setting-right"><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Overwrite existing files</div><div class="setting-desc">Or save with suffix like filename_2.jpg</div></div>
+                <div class="setting-right"><select class="sel"><option>Ask each time</option><option>Always overwrite</option><option>Always suffix</option></select></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="stab-notifications" style="display:none">
+            <div class="panel">
+              <div class="panel-head">Desktop Notifications</div>
+              <div class="setting-row"><div class="setting-left"><div class="setting-label">Transfer completed</div></div><div class="setting-right"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div></div>
+              <div class="setting-row"><div class="setting-left"><div class="setting-label">Transfer failed</div></div><div class="setting-right"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div></div>
+              <div class="setting-row"><div class="setting-left"><div class="setting-label">Transfer paused / resumed</div></div><div class="setting-right"><div class="toggle" onclick="this.classList.toggle('on')"></div></div></div>
+              <div class="setting-row"><div class="setting-left"><div class="setting-label">Device connected</div></div><div class="setting-right"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div></div>
+              <div class="setting-row"><div class="setting-left"><div class="setting-label">Device disconnected</div></div><div class="setting-right"><div class="toggle" onclick="this.classList.toggle('on')"></div></div></div>
+              <div class="setting-row"><div class="setting-left"><div class="setting-label">Session expired</div></div><div class="setting-right"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div></div>
+              <div class="setting-row"><div class="setting-left"><div class="setting-label">Approval required</div></div><div class="setting-right"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div></div>
+              <div class="setting-row"><div class="setting-left"><div class="setting-label">Sound alerts</div></div><div class="setting-right"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div></div>
+            </div>
+          </div>
+
+          <div id="stab-security" style="display:none">
+            <div class="panel">
+              <div class="panel-head">Security</div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Local encryption</div><div class="setting-desc">Encrypt transfers over local network (TLS)</div></div>
+                <div class="setting-right"><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">App PIN lock</div><div class="setting-desc">Require PIN to open SyncLink</div></div>
+                <div class="setting-right"><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Auto-lock after</div></div>
+                <div class="setting-right"><select class="sel"><option>Never</option><option>5 min</option><option>15 min</option><option>30 min</option></select></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Default session password mode</div></div>
+                <div class="setting-right"><select class="sel"><option selected>Passwordless</option><option>Required — first connection</option><option>Required — every connection</option></select></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Require password before file access</div></div>
+                <div class="setting-right"><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="stab-advanced" style="display:none">
+            <div class="panel">
+              <div class="panel-head">Advanced</div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Server port</div><div class="setting-desc">Local HTTP + WebSocket server port</div></div>
+                <div class="setting-right"><input class="inp" style="width:90px" value="3847"></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Enable debug logs</div></div>
+                <div class="setting-right"><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label">Export configuration</div><div class="setting-desc">Save all settings as JSON</div></div>
+                <div class="setting-right"><button class="btn btn-sm" onclick="toast('Config exported','success')">Export</button></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-left"><div class="setting-label danger-text">Reset app data</div><div class="setting-desc">Remove all devices, sessions, and transfers</div></div>
+                <div class="setting-right"><button class="btn btn-sm btn-danger" onclick="toast('Reset cancelled — confirmation required','danger')">Reset</button></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ═══ QR MODAL ═══ -->
+<div class="overlay" id="qr-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">Pair a device</span>
+      <button class="btn btn-ghost btn-sm btn-icon" onclick="closeQR()">
+        <svg viewBox="0 0 13 13" style="width:12px;height:12px;stroke:currentColor;stroke-width:2;fill:none"><path d="M1.5 1.5l10 10M11.5 1.5l-10 10"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="qr-box">
+        <svg width="160" height="160" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+          <rect width="160" height="160" fill="white"/>
+          <!-- QR finder patterns -->
+          <rect x="10" y="10" width="50" height="50" fill="#0d1117"/>
+          <rect x="16" y="16" width="38" height="38" fill="white"/>
+          <rect x="22" y="22" width="26" height="26" fill="#0d1117"/>
+          <rect x="100" y="10" width="50" height="50" fill="#0d1117"/>
+          <rect x="106" y="16" width="38" height="38" fill="white"/>
+          <rect x="112" y="22" width="26" height="26" fill="#0d1117"/>
+          <rect x="10" y="100" width="50" height="50" fill="#0d1117"/>
+          <rect x="16" y="106" width="38" height="38" fill="white"/>
+          <rect x="22" y="112" width="26" height="26" fill="#0d1117"/>
+          <!-- Data modules (decorative) -->
+          <rect x="70" y="10" width="6" height="6" fill="#0d1117"/><rect x="78" y="10" width="6" height="6" fill="#0d1117"/>
+          <rect x="70" y="18" width="6" height="6" fill="#0d1117"/><rect x="86" y="18" width="6" height="6" fill="#0d1117"/>
+          <rect x="78" y="26" width="6" height="6" fill="#0d1117"/><rect x="86" y="26" width="6" height="6" fill="#0d1117"/>
+          <rect x="70" y="34" width="6" height="6" fill="#0d1117"/>
+          <rect x="70" y="42" width="6" height="6" fill="#0d1117"/><rect x="78" y="42" width="6" height="6" fill="#0d1117"/><rect x="86" y="42" width="6" height="6" fill="#0d1117"/>
+          <rect x="10" y="70" width="6" height="6" fill="#0d1117"/><rect x="26" y="70" width="6" height="6" fill="#0d1117"/>
+          <rect x="42" y="70" width="6" height="6" fill="#0d1117"/><rect x="58" y="70" width="6" height="6" fill="#0d1117"/>
+          <rect x="70" y="70" width="6" height="6" fill="#0d1117"/><rect x="86" y="70" width="6" height="6" fill="#0d1117"/>
+          <rect x="100" y="70" width="6" height="6" fill="#0d1117"/><rect x="116" y="70" width="6" height="6" fill="#0d1117"/>
+          <rect x="132" y="70" width="6" height="6" fill="#0d1117"/><rect x="148" y="70" width="6" height="6" fill="#0d1117"/>
+          <rect x="10" y="78" width="6" height="6" fill="#0d1117"/><rect x="34" y="78" width="6" height="6" fill="#0d1117"/>
+          <rect x="50" y="78" width="6" height="6" fill="#0d1117"/><rect x="66" y="78" width="6" height="6" fill="#0d1117"/>
+          <rect x="82" y="78" width="6" height="6" fill="#0d1117"/><rect x="98" y="78" width="6" height="6" fill="#0d1117"/>
+          <rect x="114" y="78" width="6" height="6" fill="#0d1117"/><rect x="130" y="78" width="6" height="6" fill="#0d1117"/>
+          <rect x="10" y="86" width="6" height="6" fill="#0d1117"/><rect x="26" y="86" width="6" height="6" fill="#0d1117"/>
+          <rect x="42" y="86" width="6" height="6" fill="#0d1117"/>
+          <rect x="70" y="86" width="6" height="6" fill="#0d1117"/><rect x="78" y="86" width="6" height="6" fill="#0d1117"/>
+          <rect x="94" y="86" width="6" height="6" fill="#0d1117"/><rect x="110" y="86" width="6" height="6" fill="#0d1117"/>
+          <rect x="126" y="86" width="6" height="6" fill="#0d1117"/><rect x="142" y="86" width="6" height="6" fill="#0d1117"/>
+          <rect x="70" y="94" width="6" height="6" fill="#0d1117"/><rect x="86" y="94" width="6" height="6" fill="#0d1117"/>
+          <rect x="100" y="94" width="6" height="6" fill="#0d1117"/><rect x="116" y="94" width="6" height="6" fill="#0d1117"/>
+          <rect x="70" y="102" width="6" height="6" fill="#0d1117"/><rect x="78" y="102" width="6" height="6" fill="#0d1117"/>
+          <rect x="94" y="102" width="6" height="6" fill="#0d1117"/><rect x="110" y="102" width="6" height="6" fill="#0d1117"/>
+          <rect x="126" y="102" width="6" height="6" fill="#0d1117"/>
+          <rect x="70" y="110" width="6" height="6" fill="#0d1117"/><rect x="86" y="110" width="6" height="6" fill="#0d1117"/>
+          <rect x="102" y="110" width="6" height="6" fill="#0d1117"/><rect x="118" y="110" width="6" height="6" fill="#0d1117"/>
+          <rect x="70" y="118" width="6" height="6" fill="#0d1117"/><rect x="78" y="118" width="6" height="6" fill="#0d1117"/>
+          <rect x="94" y="118" width="6" height="6" fill="#0d1117"/><rect x="110" y="118" width="6" height="6" fill="#0d1117"/>
+          <rect x="130" y="118" width="6" height="6" fill="#0d1117"/><rect x="144" y="118" width="6" height="6" fill="#0d1117"/>
+        </svg>
+      </div>
+      <div class="qr-url">http://192.168.1.104:3847/connect?token=sl_tkn_x7y8z9a1b2</div>
+      <div style="font-size:12px;color:var(--muted);text-align:center;line-height:1.6">Scan from phone camera or open the link in mobile browser.<br>Token expires in <span style="color:var(--text)">9:47</span>.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-sm btn-ghost" onclick="toast('Link copied','success')">Copy link</button>
+      <button class="btn btn-sm" onclick="toast('New QR generated','success')">Regenerate</button>
+      <button class="btn btn-sm btn-primary" onclick="closeQR()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOAST CONTAINER ═══ -->
+<div class="toast-container" id="toasts"></div>
+
+<script>
+const pages={
+  dashboard:{label:'Dashboard'},
+  devices:{label:'Devices'},
+  sessions:{label:'Sessions'},
+  transfers:{label:'Transfers'},
+  shared:{label:'Shared Folders'},
+  settings:{label:'Settings'}
+};
+
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('page-title').textContent=pages[id].label;
+  if(el)el.classList.add('active');
+  else{
+    document.querySelectorAll('.nav-link').forEach(n=>{
+      if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'")){n.classList.add('active')}
+    });
+  }
+  document.getElementById('device-detail')&&(document.getElementById('device-detail').style.display='none');
+  document.getElementById('perm-panel')&&(document.getElementById('perm-panel').style.display='none');
+}
+
+function showSettingsTab(el,tabId){
+  document.querySelectorAll('.snav-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  ['general','devices','transfers','storage','notifications','security','advanced'].forEach(t=>{
+    var tab=document.getElementById('stab-'+t);
+    if(tab)tab.style.display=(('stab-'+t===tabId)?'block':'none');
+  });
+}
+
+function showQR(){document.getElementById('qr-modal').classList.add('show')}
+function closeQR(){document.getElementById('qr-modal').classList.remove('show')}
+
+function openSessionDetail(){
+  var d=document.getElementById('device-detail');
+  d.style.display=d.style.display==='none'?'block':'none';
+  if(d.style.display==='block')d.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function openPermPanel(n){
+  var p=document.getElementById('perm-panel');
+  document.getElementById('perm-panel-title').textContent=n===1?'Permissions — iPhone Session':'Permissions — Galaxy Session';
+  p.style.display='block';
+  p.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function toggleChk(el){el.classList.toggle('on')}
+
+var sess1Paused=false;
+function pauseSession(n){
+  if(n===1){
+    sess1Paused=!sess1Paused;
+    var row=document.getElementById('sess-row-1');
+    if(row){
+      var badge=row.querySelector('.badge');
+      if(badge){badge.className=sess1Paused?'badge badge-paused':'badge badge-active';badge.textContent=sess1Paused?'Paused':'Active';}
+      var btn=row.querySelector('button');
+      if(btn)btn.textContent=sess1Paused?'Resume':'Pause';
+    }
+    toast(sess1Paused?'iPhone session paused':'iPhone session resumed',sess1Paused?'warning':'success');
+  }
+}
+
+var cancelledRows=[];
+function cancelTransfer(id){
+  var row=document.getElementById(id);
+  if(!row)return;
+  if(cancelledRows.includes(id)){row.remove();return;}
+  cancelledRows.push(id);
+  var badge=row.querySelector('.badge');
+  if(badge){badge.className='badge badge-queued';badge.textContent='Cancelled';}
+  var progFill=row.querySelector('.prog-fill');
+  if(progFill){progFill.style.background='var(--subtle)';}
+  var btns=row.querySelectorAll('button');
+  btns.forEach(b=>b.remove());
+  var lastTd=row.querySelector('td:last-child');
+  if(lastTd){lastTd.innerHTML='<div class="td-actions"><button class="btn btn-sm btn-ghost" onclick="document.getElementById(\''+id+'\').remove()">Remove</button></div>';}
+  toast('Transfer cancelled','warning');
+}
+
+function pauseTransfer(id){
+  var row=document.getElementById(id);
+  if(!row)return;
+  var badge=row.querySelector('.badge');
+  if(badge&&badge.textContent==='Running'){
+    badge.className='badge badge-paused';badge.textContent='Paused';
+    var btns=row.querySelectorAll('button');
+    if(btns.length>0){btns[0].textContent='Resume';btns[0].setAttribute('onclick','resumeTransfer("'+id+'")');}
+    toast('Transfer paused','warning');
+  }
+}
+
+function resumeTransfer(id){
+  var row=document.getElementById(id);
+  if(!row)return;
+  var badge=row.querySelector('.badge');
+  if(badge){badge.className='badge badge-running';badge.textContent='Running';}
+  var btns=row.querySelectorAll('button');
+  if(btns.length>0){btns[0].textContent='Pause';btns[0].setAttribute('onclick','pauseTransfer("'+id+'")');}
+  toast('Transfer resumed','running');
+}
+
+var toastId=0;
+var toastColors={
+  success:'var(--success)',
+  danger:'var(--danger)',
+  warning:'var(--warning)',
+  running:'var(--primary)'
+};
+var toastLabels={
+  success:'✓',danger:'✕',warning:'!',running:'↻'
+};
+function toast(msg,type){
+  type=type||'success';
+  var id='toast-'+(++toastId);
+  var container=document.getElementById('toasts');
+  var el=document.createElement('div');
+  el.className='toast';
+  el.id=id;
+  el.innerHTML='<span style="width:16px;height:16px;border-radius:50%;background:'+toastColors[type]+';display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;font-weight:700;color:#0d1117;line-height:1">'+toastLabels[type]+'</span><span style="flex:1">'+msg+'</span><span style="cursor:pointer;color:var(--subtle);font-size:16px;line-height:1" onclick="this.parentElement.remove()">×</span>';
+  container.appendChild(el);
+  setTimeout(function(){var t=document.getElementById(id);if(t){t.style.opacity='0';t.style.transition='opacity 300ms';setTimeout(function(){t.remove()},300)}},3800);
+}
+
+document.getElementById('qr-modal').addEventListener('click',function(e){if(e.target===this)closeQR()});
+</script>
+</body>
+</html>

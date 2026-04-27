@@ -1,0 +1,14 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <!-- SyncLink — system tray icon 64x64 (@2x Retina) -->
+  <!-- Save as: tray-iconTemplate@2x.png on macOS -->
+  <!-- macOS will handle dark/light inversion automatically via Template naming -->
+
+  <!-- Left vertical bar -->
+  <rect x="12" y="13" width="8" height="38" rx="2" fill="#c9d1d9"/>
+
+  <!-- Horizontal shaft -->
+  <rect x="20" y="29" width="26" height="8" rx="0" fill="#c9d1d9"/>
+
+  <!-- Arrow head -->
+  <polygon points="46,22 58,33 46,44" fill="#c9d1d9"/>
+</svg>

@@ -1,0 +1,15 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <!-- SyncLink — monochrome icon (white on black) -->
+  <!-- Use for: favicon.ico, Windows installer icon, any single-color context -->
+
+  <rect width="1024" height="1024" rx="224" fill="#000000"/>
+
+  <!-- Left vertical bar -->
+  <rect x="286" y="332" width="80" height="360" rx="14" fill="#ffffff"/>
+
+  <!-- Horizontal shaft -->
+  <rect x="362" y="472" width="296" height="80" rx="0" fill="#ffffff"/>
+
+  <!-- Arrow head -->
+  <polygon points="658,436 754,512 658,588" fill="#ffffff"/>
+</svg>
