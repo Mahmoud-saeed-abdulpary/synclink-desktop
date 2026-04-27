@@ -7,7 +7,7 @@ import { SessionsPage } from './pages/Sessions';
 import { TransfersPage } from './pages/Transfers';
 import { SharedFilesPage } from './pages/SharedFiles';
 import { SettingsPage } from './pages/Settings';
-// import { QRModal } from './components/QRModal';
+import { QRModal } from './components/QRModal';
 import { Toast } from './components/Toast';
 import { ipc } from './lib/ipc';
 import type { Transfer, AppNotification } from '../shared/types';
